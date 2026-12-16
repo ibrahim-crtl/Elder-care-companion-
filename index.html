@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Eldercare Companion" />
+  <meta name="description" content="Eldercare Companion — Daily care routines, wellness check-ins, appointments, care notes, and emergency quick-dial for seniors and caregivers." />
+  <title>Eldercare Companion — Daily Care & Wellness Hub</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --surface: #ffffff;
+      --surface-soft: #eef5f3;
+      --ink: #102a27;
+      --muted: #4b6561;
+      --primary: #0f766e;
+      --primary-ink: #ffffff;
+      --danger: #b91c1c;
+      --border: #d5e2df;
+      --radius: 16px;
+      --base-font: 16px;
+    }
+
+    body[data-font="large"] {
+      --base-font: 19px;
+    }
+
+    body[data-contrast="high"] {
+      --bg: #0b1110;
+      --surface: #131d1b;
+      --surface-soft: #1b2a27;
+      --ink: #f8fafc;
+      --muted: #cbd5e1;
+      --primary: #2dd4bf;
+      --primary-ink: #042f2e;
+      --danger: #f87171;
+      --border: #2c423e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: var(--base-font);
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    button, a.btn-link {
+      font: inherit;
+      font-weight: 600;
+      border-radius: 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: var(--primary);
+    }
+
+    button.danger, a.danger {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font: inherit;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .item:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .done {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    .mood-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .caregiver-only {
+      display: none;
+    }
+
+    body[data-mode="caregiver"] .caregiver-only {
+      display: block;
+    }
+
+    .row-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .row-form input {
+      flex: 1 1 180px;
+      padding: 10px 12px;
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body data-mode="senior" data-font="normal" data-contrast="normal">
+  <div class="container">
+    <header>
+      <h1>Eldercare Companion</h1>
+      <p class="subtitle">Daily care routines, wellness check-ins, appointments, and emergency contacts</p>
+
+      <div class="toolbar" role="group" aria-label="App controls">
+        <button id="modeBtn" class="primary" type="button">Mode: Senior View</button>
+        <button id="fontBtn" type="button">Text Size: Normal</button>
+        <button id="contrastBtn" type="button">Contrast: Normal</button>
+        <button id="resetBtn" type="button">Reset Demo Data</button>
+      </div>
+
+      <input id="searchInput" class="search-box" type="search" placeholder="Search routines, appointments, notes, or contacts (press /)" aria-label="Search care items" />
+    </header>
+
+    <div class="grid grid-2">
+      <section class="card" aria-labelledby="routinesHeading">
+        <h2 id="routinesHeading">Daily Routines & Medications</h2>
+        <div id="routinesList"></div>
+        <div class="caregiver-only">
+          <form id="routineForm" class="row-form">
+            <input id="routineTitle" type="text" placeholder="Add routine (e.g., Evening Walk)" required />
+            <input id="routineTime" type="text" placeholder="Time (e.g., 6:00 PM)" required />
+            <button class="primary" type="submit">Add</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="wellnessHeading">
+        <h2 id="wellnessHeading">Daily Wellness Check-In</h2>
+        <p class="muted">How are you feeling today?</p>
+        <div class="mood-row" id="moodButtons">
+          <button type="button" data-mood="Energized">Energized</button>
+          <button type="button" data-mood="Steady">Steady</button>
+          <button type="button" data-mood="Tired">Tired</button>
+          <button type="button" data-mood="Unwell">Unwell</button>
+        </div>
+        <p id="moodStatus" class="muted" style="margin-top: 12px;">Current check-in: Steady</p>
+      </section>
+    </div>
+
+    <div class="grid grid-2" style="margin-top: 14px;">
+      <section class="card" aria-labelledby="notesHeading">
+        <h2 id="notesHeading">Appointments & Care Notes</h2>
+        <div id="notesList"></div>
+        <form id="noteForm" class="row-form">
+          <input id="noteText" type="text" placeholder="Add appointment or care note..." required />
+          <button class="primary" type="submit">Save Note</button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="contactsHeading">
+        <h2 id="contactsHeading">Emergency & Care Contacts</h2>
+        <div id="contactsList"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "eldercare_companion_v1";
+
+    const DEFAULT_STATE = {
+      mode: "senior",
+      font: "normal",
+      contrast: "normal",
+      mood: "Steady",
+      routines: [
+        { id: "r1", title: "Morning Blood Pressure & Water", time: "8:00 AM", done: false },
+        { id: "r2", title: "Morning Medication & Breakfast", time: "8:30 AM", done: true },
+        { id: "r3", title: "Afternoon Vitamin & Hydration", time: "2:00 PM", done: false }
+      ],
+      notes: [
+        { id: "n1", text: "Cardiology checkup — Thursday 10:30 AM (bring BP log)" },
+        { id: "n2", text: "Pharmacy refill ready for evening medication" }
+      ],
+      contacts: [
+        { id: "c1", name: "Emergency Services", role: "Urgent Help", phone: "911", urgent: true },
+        { id: "c2", name: "Dr. Ali Raza", role: "Primary Care Physician", phone: "+923001112233", urgent: false },
+        { id: "c3", name: "Zainab (Family Caregiver)", role: "Primary Contact", phone: "+923214445566", urgent: false }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function applyPreferences() {
+      document.body.setAttribute("data-mode", state.mode);
+      document.body.setAttribute("data-font", state.font);
+      document.body.setAttribute("data-contrast", state.contrast);
+
+      document.getElementById("modeBtn").textContent =
+        state.mode === "senior" ? "Mode: Senior View" : "Mode: Caregiver View";
+      document.getElementById("fontBtn").textContent =
+        state.font === "normal" ? "Text Size: Normal" : "Text Size: Large";
+      document.getElementById("contrastBtn").textContent =
+        state.contrast === "normal" ? "Contrast: Normal" : "Contrast: High";
+      document.getElementById("moodStatus").textContent =
+        "Current check-in: " + state.mood;
+    }
+
+    function renderAll() {
+      applyPreferences();
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const routinesEl = document.getElementById("routinesList");
+      routinesEl.innerHTML = "";
+      const filteredRoutines = state.routines.filter(
+        (r) => !q || r.title.toLowerCase().includes(q) || r.time.toLowerCase().includes(q)
+      );
+      if (!filteredRoutines.length) {
+        routinesEl.innerHTML = '<p class="muted">No matching routines.</p>';
+      } else {
+        filteredRoutines.forEach((r) => {
+          const row = document.createElement("div");
+          row.className = "item";
+          row.innerHTML = `
+            <div>
+              <div class="${r.done ? "done" : ""}"><strong>${escapeHtml(r.title)}</strong></div>
+              <div class="muted">${escapeHtml(r.time)}</div>
+            </div>
+            <button type="button" data-toggle="${r.id}">${r.done ? "Undo" : "Done"}</button>
+          `;
+          routinesEl.appendChild(row);
+        });
+      }
+
+      const notesEl = document.getElementById("notesList");
+      notesEl.innerHTML = "";
+      const filteredNotes = state.notes.filter((n) => !q || n.text.toLowerCase().includes(q));
+      if (!filteredNotes.length) {
+        notesEl.innerHTML = '<p class="muted">No matching notes.</p>';
+      } else {
+        filteredNotes.forEach((n) => {
+          const row = document.createElement("div");
+          row.className = "item";
+          row.innerHTML = `
+            <span>${escapeHtml(n.text)}</span>
+            <button type="button" data-del-note="${n.id}">Remove</button>
+          `;
+          notesEl.appendChild(row);
+        });
+      }
+
+      const contactsEl = document.getElementById("contactsList");
+      contactsEl.innerHTML = "";
+      const filteredContacts = state.contacts.filter(
+        (c) =>
+          !q ||
+          c.name.toLowerCase().includes(q) ||
+          c.role.toLowerCase().includes(q) ||
+          c.phone.toLowerCase().includes(q)
+      );
+      if (!filteredContacts.length) {
+        contactsEl.innerHTML = '<p class="muted">No matching contacts.</p>';
+      } else {
+        filteredContacts.forEach((c) => {
+          const row = document.createElement("div");
+          row.className = "item";
+          row.innerHTML = `
+            <div>
+              <div><strong>${escapeHtml(c.name)}</strong></div>
+              <div class="muted">${escapeHtml(c.role)}</div>
+            </div>
+            <a class="btn-link ${c.urgent ? "danger" : ""}" href="tel:${encodeURIComponent(c.phone)}">Call</a>
+          `;
+          contactsEl.appendChild(row);
+        });
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    document.getElementById("modeBtn").addEventListener("click", () => {
+      state.mode = state.mode === "senior" ? "caregiver" : "senior";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("fontBtn").addEventListener("click", () => {
+      state.font = state.font === "normal" ? "large" : "normal";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("contrastBtn").addEventListener("click", () => {
+      state.contrast = state.contrast === "normal" ? "high" : "normal";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderAll);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement !== document.getElementById("searchInput")) {
+        e.preventDefault();
+        document.getElementById("searchInput").focus();
+      }
+    });
+
+    document.getElementById("routinesList").addEventListener("click", (e) => {
+      const id = e.target.getAttribute("data-toggle");
+      if (!id) return;
+      const item = state.routines.find((r) => r.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveState();
+        renderAll();
+      }
+    });
+
+    document.getElementById("routineForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("routineTitle").value.trim();
+      const time = document.getElementById("routineTime").value.trim();
+      if (!title || !time) return;
+      state.routines.push({ id: "r_" + Date.now(), title, time, done: false });
+      document.getElementById("routineTitle").value = "";
+      document.getElementById("routineTime").value = "";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("moodButtons").addEventListener("click", (e) => {
+      const mood = e.target.getAttribute("data-mood");
+      if (!mood) return;
+      state.mood = mood;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("noteForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = document.getElementById("noteText").value.trim();
+      if (!text) return;
+      state.notes.unshift({ id: "n_" + Date.now(), text });
+      document.getElementById("noteText").value = "";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("notesList").addEventListener("click", (e) => {
+      const id = e.target.getAttribute("data-del-note");
+      if (!id) return;
+      state.notes = state.notes.filter((n) => n.id !== id);
+      saveState();
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
